@@ -59,6 +59,8 @@ export function useAutoFeed({
     resumeHookRef.current?.();
   }, []);
 
+  const hasResumeHook = useCallback(() => resumeHookRef.current !== null, []);
+
   const registerResumeHook = useCallback((fn: () => void) => {
     resumeHookRef.current = fn;
     return () => {
@@ -222,6 +224,7 @@ export function useAutoFeed({
     registerCardArrivedHook,
     registerPauseHook,
     resume,
+    hasResumeHook,
     registerResumeHook,
   };
 }

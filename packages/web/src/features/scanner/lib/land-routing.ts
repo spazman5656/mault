@@ -1,9 +1,9 @@
 export const BASIC_LAND_NAMES = [
-  "Forest",
-  "Island",
   "Mountain",
-  "Plains",
+  "Island",
   "Swamp",
+  "Plains",
+  "Forest",
   "Wastes",
 ] as const;
 

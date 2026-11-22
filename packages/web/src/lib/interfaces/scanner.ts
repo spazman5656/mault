@@ -165,6 +165,8 @@ export interface ScannedCardsContextValue {
   registerPauseHook: (fn: () => void) => () => void;
   registerResumeHook: (fn: () => void) => () => void;
   pause: () => void;
+  resume: () => void;
+  hasResumeHook: () => boolean;
   isFeedHalted: () => boolean;
   clearFeedHalt: () => void;
   showJamToast: (options: JamToastOptions) => void;

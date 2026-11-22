@@ -22,7 +22,8 @@ const selectClass = "rounded-md border bg-background px-2 py-1 text-sm";
 
 export function LandSortPanel({ disabled }: { disabled: boolean }) {
   const { t } = useTranslation("calibration");
-  const { landOverride, setLandOverride } = useScannedCards();
+  const { landOverride, setLandOverride, pause, resume, hasResumeHook } =
+    useScannedCards();
   const binCount = computeBinCount(useModuleCount());
   const bins = Array.from({ length: binCount }, (_, i) => i + 1);
   const [rows, setRows] = useState<Record<string, LandRow>>(() =>
@@ -34,12 +35,18 @@ export function LandSortPanel({ disabled }: { disabled: boolean }) {
     ),
   );
   const [wasteBin, setWasteBin] = useState(binCount);
-  const [error, setError] = useState<LandPlanError | null>(null);
+  const [error, setError] = useState<LandPlanError | "scanPageClosed" | null>(
+    null,
+  );
 
   const update = (name: string, patch: Partial<LandRow>) =>
     setRows((prev) => ({ ...prev, [name]: { ...prev[name], ...patch } }));
 
-  const arm = () => {
+  const execute = () => {
+    if (!hasResumeHook()) {
+      setError("scanPageClosed");
+      return;
+    }
     const plan = {
       wasteBin,
       lands: BASIC_LAND_NAMES.filter((n) => rows[n].enabled).map((name) => ({
@@ -53,7 +60,15 @@ export function LandSortPanel({ disabled }: { disabled: boolean }) {
     };
     const problem = validateLandPlan(plan);
     setError(problem);
-    if (!problem) setLandOverride(plan);
+    if (!problem) {
+      setLandOverride(plan);
+      resume();
+    }
+  };
+
+  const stop = () => {
+    pause();
+    setLandOverride(null);
   };
 
   const armed = landOverride !== null;
@@ -119,15 +134,15 @@ export function LandSortPanel({ disabled }: { disabled: boolean }) {
           </select>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="outline" disabled={disabled || armed} onClick={arm}>
-            {t("serviceMacros.landSort.arm")}
-          </Button>
           <Button
             variant="outline"
-            disabled={!armed}
-            onClick={() => setLandOverride(null)}
+            disabled={disabled || armed}
+            onClick={execute}
           >
-            {t("serviceMacros.landSort.disarm")}
+            {t("serviceMacros.landSort.execute")}
+          </Button>
+          <Button variant="outline" disabled={!armed} onClick={stop}>
+            {t("serviceMacros.landSort.stop")}
           </Button>
           {armed && (
             <span className="text-sm font-medium">

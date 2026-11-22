@@ -1,10 +1,24 @@
 import { describe, expect, it } from "vitest";
 import {
+  BASIC_LAND_NAMES,
   isLandPlanDone,
   routeLandCard,
   validateLandPlan,
   type LandOverride,
 } from "./land-routing";
+
+describe("BASIC_LAND_NAMES", () => {
+  it("is in RUBWG order with Wastes last", () => {
+    expect([...BASIC_LAND_NAMES]).toEqual([
+      "Mountain",
+      "Island",
+      "Swamp",
+      "Plains",
+      "Forest",
+      "Wastes",
+    ]);
+  });
+});
 
 const plan = (): LandOverride => ({
   lands: [

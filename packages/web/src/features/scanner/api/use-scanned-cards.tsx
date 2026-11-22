@@ -313,6 +313,7 @@ export function ScannedCardsProvider({
     registerCardArrivedHook,
     registerPauseHook,
     resume,
+    hasResumeHook,
     registerResumeHook,
   } = useAutoFeed({
     serialRef,
@@ -1534,6 +1535,8 @@ export function ScannedCardsProvider({
         registerPauseHook,
         registerResumeHook,
         pause,
+        resume,
+        hasResumeHook,
         isFeedHalted,
         clearFeedHalt,
         showJamToast,
