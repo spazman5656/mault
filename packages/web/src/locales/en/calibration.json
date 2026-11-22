@@ -92,6 +92,24 @@
     "stop": "Stop",
     "progress": "{{done}} of {{total}} done",
     "feedAndDrop": { "label": "Feed and drop (cycles)" },
+    "landSort": {
+      "label": "Land sort",
+      "help": "Arm this, then scan on the Scan page. Chosen lands go to their bin until the quantity is reached, everything else goes to the waste bin. Normal bin rules return when every quantity is reached or you disarm.",
+      "land": "Land",
+      "quantity": "Quantity",
+      "bin": "Bin",
+      "wasteBin": "Waste bin",
+      "arm": "Arm",
+      "disarm": "Disarm",
+      "armed": "Armed",
+      "remaining": "{{name}}: {{remaining}} left (bin {{bin}})",
+      "waste": "Waste bin {{bin}}",
+      "error": {
+        "noLands": "Pick at least one land with a quantity of 1 or more.",
+        "sharedBin": "Two lands share a bin. Give each land its own bin.",
+        "wasteBinClash": "A land bin is the same as the waste bin."
+      }
+    },
     "reason": {
       "completed": "Finished",
       "stopped": "Stopped",

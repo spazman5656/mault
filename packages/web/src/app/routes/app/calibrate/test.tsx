@@ -1,6 +1,7 @@
 import { useCalibrationOutletContext } from "@/app/routes/app/calibrate/layout";
 import { BinRoutingControls } from "@/features/calibration/components/bin-routing-controls";
 import { ServiceMacroPanel } from "@/features/calibration/components/service-macro-panel";
+import { LandSortPanel } from "@/features/calibration/components/land-sort-panel";
 import { IrSensorPanel } from "@/features/calibration/components/ir-sensor-panel";
 
 export default function CalibrateTestPage() {
@@ -50,6 +51,7 @@ export default function CalibrateTestPage() {
         onStart={(id, count) => void startMacro(id, count)}
         onStop={stopMacro}
       />
+      <LandSortPanel disabled={!isReady || isMacroRunning} />
     </>
   );
 }

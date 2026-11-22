@@ -85,6 +85,11 @@ import { useSerial } from "@/features/scanner/api/use-serial";
 import { useStations } from "@/features/scanner/api/use-stations";
 import { BinCorrectionDialog } from "@/features/scanner/components/bin-correction-dialog";
 import { routeCardToBin } from "@/features/scanner/lib/route-card-to-bin";
+import {
+  isLandPlanDone,
+  routeLandCard,
+  type LandOverride,
+} from "@/features/scanner/lib/land-routing";
 import { showSorterLimitToast } from "@/features/scanner/lib/sorter-limit-toast";
 import { useSoundRulePlayer } from "@/features/sounds/api/use-sound-rule-player";
 import type {
@@ -132,6 +137,16 @@ export function ScannedCardsProvider({
     emptyBin,
   } = useBinConfigs();
   const [binLimitBin, setBinLimitBin] = useState<BinConfig | null>(null);
+  // Land sort macro: while set, routing ignores the rule engine. The ref is the
+  // source of truth for the scan path, the state only drives the UI.
+  const landOverrideRef = useRef<LandOverride | null>(null);
+  const [landOverride, setLandOverrideState] = useState<LandOverride | null>(
+    null,
+  );
+  const setLandOverride = useCallback((next: LandOverride | null) => {
+    landOverrideRef.current = next;
+    setLandOverrideState(next);
+  }, []);
   const [fullBins, setFullBinsState] = useState<number[] | null>(
     null,
   );
@@ -667,8 +682,12 @@ export function ScannedCardsProvider({
         isFoil: forcedFoilType != null,
         foilType: forcedFoilType,
       });
-      const decision = resolveScanBin(ruleCard, scanRoutingContext());
-      if (decision.action === "pause") {
+      const landPlan = landOverrideRef.current;
+      const landRoute = landPlan ? routeLandCard(landPlan, card.name) : null;
+      const decision = landRoute
+        ? null
+        : resolveScanBin(ruleCard, scanRoutingContext());
+      if (decision?.action === "pause") {
         if (decision.reason === "all-packs-complete") {
           pauseForCompletePacks();
           return;
@@ -683,19 +702,34 @@ export function ScannedCardsProvider({
         }
         return;
       }
-      const matchedBin = decision.autoAssignTarget
-        ? applyAutoAssign(decision.autoAssignTarget)
-        : decision.bin;
-      const pickMatch = decision.pickListMatch;
+      const landBin = landRoute?.bin;
+      const matchedBin = landRoute
+        ? binConfigsRef.current.find((c) => c.binNumber === landBin)
+        : decision?.autoAssignTarget
+          ? applyAutoAssign(decision.autoAssignTarget)
+          : decision?.bin;
+      const matchedBinNumber = landBin ?? matchedBin?.binNumber;
+      if (landRoute) {
+        const done = isLandPlanDone(landRoute.next);
+        setLandOverride(done ? null : landRoute.next);
+        if (done) {
+          // Halt before routing so the pipelined feed does not pull another card.
+          pause();
+          toast.info(t("landSort.done.title"), {
+            description: t("landSort.done.description"),
+          });
+        }
+      }
+      const pickMatch = decision?.pickListMatch;
       if (pickMatch) {
         markPickListFound(pickMatch.bin.binNumber, pickMatch.entry.name, 1);
       }
-      const isLowMatch = decision.isLowMatch;
+      const isLowMatch = decision?.isLowMatch;
       const record: ScannedCard = {
         scanId: generateScanId(),
         card,
         scannedAt: Date.now(),
-        binNumber: matchedBin?.binNumber,
+        binNumber: matchedBinNumber,
         capturedImageUrl,
         alternativeMatches: alternativeMatches?.length
           ? alternativeMatches
@@ -747,13 +781,13 @@ export function ScannedCardsProvider({
       }
 
       if (
-        matchedBin &&
+        matchedBinNumber != null &&
         serialRef.current.isConnected &&
         serialRef.current.isReady &&
         !serialRef.current.ignoreIrSensors
       ) {
         void routeCardToBin({
-          route: resolveRoute(matchedBin.binNumber),
+          route: resolveRoute(matchedBinNumber),
           sendRoute: serialRef.current.sendRoute,
           toast,
           t,
@@ -870,6 +904,7 @@ export function ScannedCardsProvider({
       scanRoutingContext,
       applyAutoAssign,
       markPickListFound,
+      setLandOverride,
       queryClient,
       resolveRoute,
       tracksBinContents,
@@ -957,6 +992,11 @@ export function ScannedCardsProvider({
   );
 
   const sendCatchAllBin = useCallback(() => {
+    const wasteBin = landOverrideRef.current?.wasteBin;
+    if (wasteBin != null) {
+      routeToBin(wasteBin, "scannedCards.routingFailedCatchAll");
+      return;
+    }
     const catchAll = getCatchAllBin(binConfigsRef.current);
     if (catchAll) {
       routeToBin(catchAll.binNumber, "scannedCards.routingFailedCatchAll");
@@ -981,7 +1021,11 @@ export function ScannedCardsProvider({
         return;
       }
 
-      const catchAll = getCatchAllBin(binConfigsRef.current);
+      const landWasteBin = landOverrideRef.current?.wasteBin;
+      const catchAll =
+        landWasteBin != null
+          ? binConfigsRef.current.find((c) => c.binNumber === landWasteBin)
+          : getCatchAllBin(binConfigsRef.current);
       if (catchAll && isBinFullLocally(catchAll.binNumber)) {
         pause();
         setBinLimitBin(catchAll);
@@ -1477,6 +1521,8 @@ export function ScannedCardsProvider({
         recentScanTimes,
         sessionScanCount,
         lastRoutedBin,
+        landOverride,
+        setLandOverride,
         setScannerRunning,
         resetSessionStats,
         setAutoFeed,

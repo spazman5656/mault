@@ -36,6 +36,7 @@ import type {
 } from "@magic-vault/shared";
 import type { ComponentProps, ReactNode } from "react";
 import type { PreTestHook } from "@/lib/interfaces/stations";
+import type { LandOverride } from "@/features/scanner/lib/land-routing";
 import type { Device } from "@/lib/interfaces/calibration";
 import type { TFunction } from "i18next";
 
@@ -123,6 +124,8 @@ export interface ScannedCardsContextValue {
   recentScanTimes: number[];
   sessionScanCount: number;
   lastRoutedBin: LastRoutedBin | null;
+  landOverride: LandOverride | null;
+  setLandOverride: (next: LandOverride | null) => void;
   setScannerRunning: (running: boolean) => void;
   resetSessionStats: () => void;
   setAutoFeed: (enabled: boolean) => void;

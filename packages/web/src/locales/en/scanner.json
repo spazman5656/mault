@@ -549,6 +549,12 @@
     "description": "Bin {{number}} has reached its limit of {{limit}} cards, so scanning is paused. Take the cards out, choose where they're going if you want to record it, then continue.",
     "notNow": "Not now"
   },
+  "landSort": {
+    "done": {
+      "title": "Land sort finished",
+      "description": "Every selected quantity was reached. Normal bin rules apply again."
+    }
+  },
   "feederEmpty": {
     "title": "Feeder empty",
     "description": "No cards remaining in the hopper. Add more cards to continue."
