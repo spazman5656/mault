@@ -16,6 +16,8 @@ const servoCalibrationSchema = z.object({
   pusherRight: z.number(),
   pusherHoldDuration: z.number().default(150),
   paddleCloseDelay: z.number().default(150),
+  pusherLeftKick: z.number().default(0),
+  pusherRightKick: z.number().default(0),
   paddleOpenDelay: z.number().default(DEFAULT_CALIBRATION.paddleOpenDelay),
 });
 

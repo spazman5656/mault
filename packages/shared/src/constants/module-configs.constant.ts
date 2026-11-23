@@ -30,6 +30,8 @@ export const DEFAULT_CALIBRATION: ServoCalibration = {
   pusherHoldDuration: 150,
   paddleCloseDelay: 0,
   paddleOpenDelay: 300,
+  pusherLeftKick: 0,
+  pusherRightKick: 0,
 };
 
 export const DEFAULT_FEEDER_CALIBRATION: FeederCalibration = {

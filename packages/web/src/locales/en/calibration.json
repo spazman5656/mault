@@ -182,6 +182,10 @@
     "pusherHoldDurationDescription": "How long the pusher stays extended before returning to neutral. Longer if cards aren't pushed fully out before it retracts; keep it short, since holding against the end stop strains the servo horn.",
     "paddleCloseDelayLabel": "Paddle Close Delay (ms)",
     "paddleCloseDelayDescription": "How long after the pusher fires before this module's paddle closes again, independent of the pusher's own return timing. Longer if cards aren't fully clear before the gate shuts.",
+    "pusherLeftKickLabel": "Pusher Left Return Kick (pulses)",
+    "pusherLeftKickDescription": "Workaround for a pusher that stops short of home after a left push. After it returns to neutral, it briefly nudges this many pulses past neutral and back. 0 turns it off. Positive moves toward higher pulses.",
+    "pusherRightKickLabel": "Pusher Right Return Kick (pulses)",
+    "pusherRightKickDescription": "Same as the left kick, for right pushes. Negative moves toward lower pulses. 0 turns it off.",
     "pushTestLabel": "Test Push Timing",
     "pushTestTooltip": "Runs this module's push exactly as a route would, using the hold time and paddle close delay above (even before you save them). No card is fed; drop one onto the module first to see it pushed out."
   },
@@ -306,6 +310,8 @@
       "pusherHoldDuration": "Pusher hold time (ms)",
       "paddleCloseDelay": "Paddle close delay (ms)",
       "paddleOpenDelay": "Paddle open delay (ms)",
+      "pusherLeftKick": "Pusher left kick",
+      "pusherRightKick": "Pusher right kick",
       "speed": "Speed",
       "duration": "Timeout (ms)",
       "pulseDuration": "Pulse (ms)",
@@ -400,6 +406,7 @@
   "moduleLabel": "Module {{module}}",
   "binLabel": "Bin {{bin}}",
   "msValue": "{{value}} ms",
+  "pulseValue": "{{value}} pulses",
   "continuous": "Continuous",
   "toasts": {
     "noResponse": "No response from sorter.",

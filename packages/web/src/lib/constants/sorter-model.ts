@@ -191,5 +191,5 @@ export const SORTER_DRAWER_DELAY_FIELDS: Record<ServoName, ModuleDelayField[]> =
   {
     paddle: ["paddleOpenDelay", "paddleCloseDelay"],
     bottom: [],
-    pusher: ["pusherHoldDuration"],
+    pusher: ["pusherHoldDuration", "pusherLeftKick", "pusherRightKick"],
   };

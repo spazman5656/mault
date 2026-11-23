@@ -36,6 +36,8 @@ export const moduleConfigHistoryRoute = new Hono<AppEnv>().get(
             pusherHoldDuration: r.pusherHoldDuration,
             paddleCloseDelay: r.paddleCloseDelay,
             paddleOpenDelay: r.paddleOpenDelay,
+            pusherLeftKick: r.pusherLeftKick,
+            pusherRightKick: r.pusherRightKick,
           } satisfies ServoCalibration,
           createdAt: r.createdAt.toISOString(),
         })),

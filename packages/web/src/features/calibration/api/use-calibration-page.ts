@@ -159,6 +159,8 @@ export function useCalibrationPage() {
         paddleOpenDelay: valueOf("paddleOpenDelay"),
         pusherHoldDuration: valueOf("pusherHoldDuration"),
         paddleCloseDelay: valueOf("paddleCloseDelay"),
+        pusherLeftKick: valueOf("pusherLeftKick"),
+        pusherRightKick: valueOf("pusherRightKick"),
       };
     }
     return vals;

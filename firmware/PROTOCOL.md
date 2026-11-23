@@ -469,7 +469,8 @@ stops it on its own. → `{"status":"ok","channel":7}`, or
     "pusherLeft": 150, "pusherNeutral": 230, "pusherRight": 300,
     "pusherHoldDuration": 150,
     "paddleCloseDelay": 150,
-    "paddleOpenDelay": 300
+    "paddleOpenDelay": 300,
+    "pusherLeftKick": 0, "pusherRightKick": 0
   }
 }
 ```
@@ -482,6 +483,14 @@ its two or three named positions. `pusherHoldDuration`,
 0-5000) are different: they're durations in milliseconds, not pulses - see
 `route` below for how they're used. `pusherHoldDuration` defaults to 150,
 `paddleOpenDelay` to 300. → `{"status":"ok","module":1}`
+
+`pusherLeftKick` and `pusherRightKick` (firmware 2.12.0+, signed pulses,
+clamped to -150..150, default 0 = off): after a push on that side, once the
+pusher is back at `pusherNeutral`, the firmware waits 150 ms, drives the
+pusher to `pusherNeutral + kick` for `pusherHoldDuration` ms and returns it to
+neutral. Positive = toward higher pulse (left), negative = toward lower
+(right). Works around a pusher that stops short of home. Adds roughly 300-400
+ms to a kicked route and to `pushTest`.
 
 ### `pushTest` (tune push timings without a card)
 ```json

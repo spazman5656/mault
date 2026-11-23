@@ -39,10 +39,12 @@ export const SERVO_CALIBRATION_FIELDS: (keyof ServoCalibration)[] = [
   "pusherHoldDuration",
   "paddleCloseDelay",
   "paddleOpenDelay",
+  "pusherLeftKick",
+  "pusherRightKick",
 ];
 
 export const STORED_SERVO_CALIBRATION_OPTIONAL_FIELDS: (keyof ServoCalibration)[] =
-  ["paddleOpenDelay"];
+  ["paddleOpenDelay", "pusherLeftKick", "pusherRightKick"];
 
 export const FEEDER_CALIBRATION_FIELDS: (keyof FeederCalibration)[] = [
   "speed",
@@ -71,11 +73,14 @@ export const FEEDER_REVERSE_DURATION_SLIDER_MAX = 1_000;
 export const PADDLE_CLOSE_DELAY_SLIDER_MAX = 1_000;
 export const PADDLE_OPEN_DELAY_SLIDER_MAX = 1_000;
 export const PUSHER_HOLD_DURATION_SLIDER_MAX = 1_000;
+export const PUSHER_KICK_SLIDER_MAX = 150;
 
 export const MODULE_DELAY_FIELDS: ModuleDelayField[] = [
   "paddleOpenDelay",
   "pusherHoldDuration",
   "paddleCloseDelay",
+  "pusherLeftKick",
+  "pusherRightKick",
 ];
 
 export const PUSH_TEST_DIRECTIONS = ["left", "right"] as const;
@@ -89,12 +94,21 @@ export const MODULE_DELAY_SLIDER_MAX: Record<ModuleDelayField, number> = {
   pusherHoldDuration: PUSHER_HOLD_DURATION_SLIDER_MAX,
   paddleCloseDelay: PADDLE_CLOSE_DELAY_SLIDER_MAX,
   paddleOpenDelay: PADDLE_OPEN_DELAY_SLIDER_MAX,
+  pusherLeftKick: PUSHER_KICK_SLIDER_MAX,
+  pusherRightKick: PUSHER_KICK_SLIDER_MAX,
 };
+
+export const MODULE_DELAY_SIGNED_FIELDS: ModuleDelayField[] = [
+  "pusherLeftKick",
+  "pusherRightKick",
+];
 
 export const MODULE_DELAY_FIRMWARE_FEATURES: Partial<
   Record<ModuleDelayField, FirmwareFeature>
 > = {
   paddleOpenDelay: "paddleOpenDelay",
+  pusherLeftKick: "pusherKick",
+  pusherRightKick: "pusherKick",
 };
 export const CAPTURE_SETTLE_DELAY_SLIDER_MAX = 2_000;
 export const MATCHES_NEEDED_MIN = 1;

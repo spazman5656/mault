@@ -32,7 +32,7 @@
 // (WROOM/WROVER) and the Uno R4 Minima have no native USB either way and
 // are unaffected - Serial there is always the UART bridge chip.
 
-#define FIRMWARE_VERSION "2.11.0"
+#define FIRMWARE_VERSION "2.12.0"
 
 // Reported in getStatus/boot so the app knows how (or whether) it can
 // update the device - only the ESP32 build can be reflashed from the
@@ -450,6 +450,8 @@ int findBlockedModule() {
 }
 
 #define DELAY_PADDLE 300  // default paddleOpenDelay: time for paddle to engage
+#define PUSH_KICK_SETTLE_MS 150  // pause after the pusher returns to neutral
+                                 // before the optional return kick
 
 struct ModuleConfig {
   int bottomClosed, bottomOpen;
@@ -462,6 +464,9 @@ struct ModuleConfig {
                           // DELAY_PUSHER_HOLD, which governs when the pusher
                           // itself returns to neutral (see routeCard())
   int paddleOpenDelay;  // ms the paddle gets to lower before the pusher fires
+  int pusherLeftKick;   // pulses past pusherNeutral to nudge after a left
+                        // push has returned; signed, 0 = off
+  int pusherRightKick;  // same for a right push
 };
 
 ModuleConfig moduleConfig[MAX_MODULES];
@@ -483,7 +488,7 @@ const char* const MODULE_FIELDS[] = {
     "bottomClosed",     "bottomOpen",     "paddleClosed",
     "paddleOpen",       "pusherLeft",     "pusherNeutral",
     "pusherRight",      "pusherHoldDuration", "paddleCloseDelay",
-    "paddleOpenDelay"};
+    "paddleOpenDelay",  "pusherLeftKick", "pusherRightKick"};
 const char* const FEEDER_FIELDS[] = {
     "speed",          "duration",     "pulseDuration",  "pauseDuration",
     "settleDuration", "reverseSpeed", "reverseDuration"};
@@ -512,7 +517,8 @@ void readIntFields(JsonObjectConst cfg, const char* const* names, int* values,
 
 #define CONFIG_EEPROM_ADDR 16
 #define CONFIG_EEPROM_MAGIC 0xC7
-#define CONFIG_EEPROM_LAYOUT 2
+#define CONFIG_EEPROM_LAYOUT 3
+#define CONFIG_EEPROM_LAYOUT_V2 2
 #define CONFIG_EEPROM_LAYOUT_V1 1
 
 struct StoredConfig {
@@ -532,6 +538,21 @@ struct ModuleConfigV1 {
 struct StoredConfigV1 {
   int channelOffset;
   ModuleConfigV1 modules[MAX_MODULES];
+  FeederConfig feeder;
+};
+
+struct ModuleConfigV2 {
+  int bottomClosed, bottomOpen;
+  int paddleClosed, paddleOpen;
+  int pusherLeft, pusherNeutral, pusherRight;
+  int pusherHoldDuration;
+  int paddleCloseDelay;
+  int paddleOpenDelay;
+};
+
+struct StoredConfigV2 {
+  int channelOffset;
+  ModuleConfigV2 modules[MAX_MODULES];
   FeederConfig feeder;
 };
 
@@ -571,7 +592,22 @@ void loadStoredConfigV1() {
                                old.paddleClosed, old.paddleOpen,
                                old.pusherLeft, old.pusherNeutral, old.pusherRight,
                                old.pusherHoldDuration, old.paddleCloseDelay,
-                               DELAY_PADDLE};
+                               DELAY_PADDLE, 0, 0};
+  }
+  storedConfig.feeder = legacy.feeder;
+}
+
+void loadStoredConfigV2() {
+  StoredConfigV2 legacy;
+  EEPROM.get(CONFIG_EEPROM_ADDR + 2, legacy);
+  storedConfig.channelOffset = legacy.channelOffset;
+  for (int m = 0; m < MAX_MODULES; m++) {
+    const ModuleConfigV2& old = legacy.modules[m];
+    storedConfig.modules[m] = {old.bottomClosed, old.bottomOpen,
+                               old.paddleClosed, old.paddleOpen,
+                               old.pusherLeft, old.pusherNeutral, old.pusherRight,
+                               old.pusherHoldDuration, old.paddleCloseDelay,
+                               old.paddleOpenDelay, 0, 0};
   }
   storedConfig.feeder = legacy.feeder;
 }
@@ -581,6 +617,8 @@ void loadStoredConfig() {
   uint8_t layout = EEPROM.read(CONFIG_EEPROM_ADDR + 1);
   if (layout == CONFIG_EEPROM_LAYOUT) {
     EEPROM.get(CONFIG_EEPROM_ADDR + 2, storedConfig);
+  } else if (layout == CONFIG_EEPROM_LAYOUT_V2) {
+    loadStoredConfigV2();
   } else if (layout == CONFIG_EEPROM_LAYOUT_V1) {
     loadStoredConfigV1();
   } else {
@@ -897,6 +935,18 @@ void setServoPosition(int channel, int pulse) {
     bool open = value == servoPulse(moduleConfig[module - 1].paddleOpen);
     paddleOpenedAt[module - 1] = open ? (millis() | 1) : 0;
   }
+}
+
+// Pusher move that bypasses the paddle-lowering wait in setServoPosition().
+void writePusherDirect(int module, int pulse) {
+  int channel = getChannel(module, 2);
+  int value = servoPulse(pulse);
+  if (pwm.setPWM(channel, 0, value) != 0) {
+    recoverServoDriver();
+    pwm.setPWM(channel, 0, value);
+  }
+  lastServoMoveAt = millis();
+  servosReleased = false;
 }
 
 void lowerPaddleForPush(int module) {
@@ -1334,6 +1384,16 @@ void pushCard(int module, bool pushLeft, int paddleOpenDelayMs, int holdMs,
   unsigned long pusherFiredAt = millis();
   waitMs(holdMs);
   setServoPosition(getChannel(module, 2), c.pusherNeutral);
+  int kick = pushLeft ? c.pusherLeftKick : c.pusherRightKick;
+  if (kick != 0) {
+    // Return kick: after the arm has come back, nudge it past neutral and
+    // back to shake a pusher that stops short of home. Written straight to
+    // the driver so it skips lowerPaddleForPush().
+    waitMs(PUSH_KICK_SETTLE_MS);
+    writePusherDirect(module, c.pusherNeutral + kick);
+    waitMs(c.pusherHoldDuration);
+    writePusherDirect(module, c.pusherNeutral);
+  }
   if (resetPrecedingModules) {
     for (int m = 1; m < module; m++) setModuleNeutral(m, 0);
   }
@@ -1713,6 +1773,8 @@ void runCommand(JsonDocument& doc, Print& reply) {
     ModuleConfig& c = moduleConfig[module - 1];
     readIntFields(cfg, MODULE_FIELDS, (int*)&c, MODULE_FIELD_COUNT);
     c.paddleOpenDelay = constrain(c.paddleOpenDelay, 0, 5000);
+    c.pusherLeftKick = constrain(c.pusherLeftKick, -150, 150);
+    c.pusherRightKick = constrain(c.pusherRightKick, -150, 150);
 
     printModuleStatus(F("ok"), module, nullptr, reply);
     reply.println(F("}"));
@@ -1875,7 +1937,7 @@ void setup() {
 #endif
 
   for (int m = 0; m < MAX_MODULES; m++) {
-    moduleConfig[m] = {300, 310, 300, 310, 295, 300, 305, DELAY_PUSHER_HOLD, 150, DELAY_PADDLE};
+    moduleConfig[m] = {300, 310, 300, 310, 295, 300, 305, DELAY_PUSHER_HOLD, 150, DELAY_PADDLE, 0, 0};
   }
   beginEeprom();
   loadStoredConfig();

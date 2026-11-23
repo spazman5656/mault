@@ -386,6 +386,8 @@ export const moduleConfigs = pgTable(
     pusherHoldDuration: integer("pusher_hold_duration").notNull().default(150),
     paddleCloseDelay: integer("paddle_close_delay").notNull().default(150),
     paddleOpenDelay: integer("paddle_open_delay").notNull().default(300),
+    pusherLeftKick: integer("pusher_left_kick").notNull().default(0),
+    pusherRightKick: integer("pusher_right_kick").notNull().default(0),
     isDeleted: boolean("is_deleted").notNull().default(false),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -1242,6 +1244,8 @@ export const moduleConfigAudit = pgTable(
     pusherHoldDuration: integer("pusher_hold_duration").notNull().default(150),
     paddleCloseDelay: integer("paddle_close_delay").notNull().default(150),
     paddleOpenDelay: integer("paddle_open_delay").notNull().default(300),
+    pusherLeftKick: integer("pusher_left_kick").notNull().default(0),
+    pusherRightKick: integer("pusher_right_kick").notNull().default(0),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [

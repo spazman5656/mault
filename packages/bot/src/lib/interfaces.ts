@@ -129,6 +129,8 @@ export interface ServoCalibrationValues {
   pusherRight: number;
   pusherHoldDuration: number;
   paddleCloseDelay: number;
+  pusherLeftKick?: number;
+  pusherRightKick?: number;
   paddleOpenDelay: number;
 }
 

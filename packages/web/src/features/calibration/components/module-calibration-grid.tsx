@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import {
   MODULE_DELAY_FIELDS,
   MODULE_DELAY_FIRMWARE_FEATURES,
+  MODULE_DELAY_SIGNED_FIELDS,
   MODULE_DELAY_SLIDER_MAX,
   PUSH_TEST_DIRECTIONS,
   PUSHER_NEUTRAL_OFFSET_WARNING_THRESHOLD,
@@ -255,14 +256,16 @@ export function ModuleDelayControl({
 }: ModuleDelayControlProps) {
   const { t } = useTranslation("calibration");
   const feature = MODULE_DELAY_FIRMWARE_FEATURES[field];
+  const signed = MODULE_DELAY_SIGNED_FIELDS.includes(field);
+  const limit = MODULE_DELAY_SLIDER_MAX[field];
   const slider = (
     <SliderField
       label={t(`moduleCalibrationGrid.${field}Label`)}
       description={t(`moduleCalibrationGrid.${field}Description`)}
-      valueLabel={t("msValue", { value })}
-      min={0}
-      max={sliderMax(value, MODULE_DELAY_SLIDER_MAX[field])}
-      step={10}
+      valueLabel={t(signed ? "pulseValue" : "msValue", { value })}
+      min={signed ? -sliderMax(Math.abs(value), limit) : 0}
+      max={sliderMax(signed ? Math.abs(value) : value, limit)}
+      step={signed ? 1 : 10}
       disabled={!canEdit}
       value={value}
       onValueChange={(v) => onChange(module, field, v)}

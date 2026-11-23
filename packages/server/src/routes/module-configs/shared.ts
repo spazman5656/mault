@@ -15,6 +15,8 @@ export function toModuleConfig(row: ModuleCalibrationRow): ModuleConfig {
       pusherHoldDuration: row.pusherHoldDuration,
       paddleCloseDelay: row.paddleCloseDelay,
       paddleOpenDelay: row.paddleOpenDelay,
+      pusherLeftKick: row.pusherLeftKick,
+      pusherRightKick: row.pusherRightKick,
     },
   };
 }

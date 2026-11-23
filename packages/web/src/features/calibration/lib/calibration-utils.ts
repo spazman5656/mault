@@ -68,6 +68,8 @@ export function buildCalibrationDebugText({
       `  paddleOpenDelay: ${c.calibration.paddleOpenDelay}ms`,
       `  pusherHoldDuration: ${c.calibration.pusherHoldDuration}ms`,
       `  paddleCloseDelay: ${c.calibration.paddleCloseDelay}ms`,
+      `  pusherLeftKick: ${c.calibration.pusherLeftKick}`,
+      `  pusherRightKick: ${c.calibration.pusherRightKick}`,
     );
   }
 

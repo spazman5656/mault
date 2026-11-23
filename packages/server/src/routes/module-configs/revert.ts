@@ -35,6 +35,8 @@ export const revertModuleConfigRoute = new Hono<AppEnv>().post(
         pusherHoldDuration: entry.pusherHoldDuration,
         paddleCloseDelay: entry.paddleCloseDelay,
         paddleOpenDelay: entry.paddleOpenDelay,
+        pusherLeftKick: entry.pusherLeftKick,
+        pusherRightKick: entry.pusherRightKick,
       };
 
       await tx
