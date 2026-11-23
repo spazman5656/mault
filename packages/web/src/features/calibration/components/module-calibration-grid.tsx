@@ -262,7 +262,13 @@ export function ModuleDelayControl({
     <SliderField
       label={t(`moduleCalibrationGrid.${field}Label`)}
       description={t(`moduleCalibrationGrid.${field}Description`)}
-      valueLabel={t(signed ? "pulseValue" : "msValue", { value })}
+      valueLabel={
+        signed
+          ? value === 0
+            ? t("moduleCalibrationGrid.kickOff")
+            : t("kickValue", { value: `${value > 0 ? "+" : ""}${value}` })
+          : t("msValue", { value })
+      }
       min={signed ? -sliderMax(Math.abs(value), limit) : 0}
       max={sliderMax(signed ? Math.abs(value) : value, limit)}
       step={signed ? 1 : 10}
@@ -271,8 +277,25 @@ export function ModuleDelayControl({
       onValueChange={(v) => onChange(module, field, v)}
     />
   );
-  if (!feature) return slider;
-  return <FirmwareFeatureGate feature={feature}>{slider}</FirmwareFeatureGate>;
+  const gated = feature ? (
+    <FirmwareFeatureGate feature={feature}>{slider}</FirmwareFeatureGate>
+  ) : (
+    slider
+  );
+  if (field !== "pusherLeftKick") return gated;
+  return (
+    <div className="flex flex-col gap-2 border-t pt-3">
+      <div>
+        <p className="text-xs font-medium">
+          {t("moduleCalibrationGrid.kickHeading")}
+        </p>
+        <p className="text-foreground/70 text-xs">
+          {t("moduleCalibrationGrid.kickHint")}
+        </p>
+      </div>
+      {gated}
+    </div>
+  );
 }
 
 export function PushTestControl({
