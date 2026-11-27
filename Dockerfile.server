@@ -6,6 +6,7 @@ WORKDIR /app
 # Set HuggingFace and CollectorVision caches to known paths inside the image
 ENV HF_HOME=/app/.cache/huggingface
 ENV COLLECTORVISION_CACHE=/app/.cache/collectorvision
+ENV ONNXRUNTIME_NODE_INSTALL_CUDA=skip
 
 # Copy manifests for layer caching
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

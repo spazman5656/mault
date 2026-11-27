@@ -81,7 +81,7 @@ async function upsertPrices(
 }
 
 function extendedValue(product: TcgcsvProduct, name: string): string | null {
-  return product.extendedData.find((e) => e.name === name)?.value ?? null;
+  return product.extendedData?.find((e) => e.name === name)?.value ?? null;
 }
 
 async function upsertProducts(
